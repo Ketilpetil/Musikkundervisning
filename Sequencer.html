@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Sequencer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.31/Tone.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; }
+        .grid { display: grid; grid-template-columns: repeat(8, 50px); gap: 5px; margin: 20px auto; }
+        .cell { width: 50px; height: 50px; border: 1px solid #000; cursor: pointer; }
+        .active { background-color: #4CAF50; }
+    </style>
+</head>
+<body>
+    <h1>Web Sequencer</h1>
+    <div class="grid"></div>
+    <button onclick="togglePlay()">Play / Stop</button>
+
+    <script>
+        const notes = ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5"];
+        const grid = document.querySelector(".grid");
+        let cells = [];
+        let sequence = new Array(8).fill(false);
+        
+        notes.forEach((note, i) => {
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            cell.dataset.index = i;
+            cell.addEventListener("click", () => {
+                cell.classList.toggle("active");
+                sequence[i] = !sequence[i];
+            });
+            grid.appendChild(cell);
+            cells.push(cell);
+        });
+
+        const synth = new Tone.Synth().toDestination();
+        const loop = new Tone.Loop((time) => {
+            sequence.forEach((active, i) => {
+                if (active) synth.triggerAttackRelease(notes[i], "8n", time);
+            });
+        }, "8n");
+
+        function togglePlay() {
+            if (Tone.Transport.state === "started") {
+                Tone.Transport.stop();
+                loop.stop();
+            } else {
+                Tone.start();
+                loop.start(0);
+                Tone.Transport.start();
+            }
+        }
+    </script>
+</body>
+</html>
