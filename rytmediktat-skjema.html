@@ -97,7 +97,14 @@ var GLYPH_PATHS = {"helnote":"M235 136C90 136 0 75 0 1C0 -72 62 -137 224 -137C40
   });
   PAUSER.forEach(function (item, i) {
     var cx = VENSTRE + lgBredd * i + lgBredd / 2;
-    glyphTekst(legendG, cx, 128, PAUSER[i].navn, 48);
+    if (i === 0 || i === 1) {
+      // hel/halvpause: firkant med notelinje gjennom – helpause henger under, halvpause ligger over
+      linje(legendG, cx - 24, 112, cx + 24, 112, 1.2);
+      var y = i === 0 ? 114 : 104; // helpause under linjen, halvpause over
+      legendG.appendChild(el("rect", { x: cx - 10, y: y, width: 20, height: 8, fill: "#000" }));
+    } else {
+      glyphTekst(legendG, cx, 128, PAUSER[i].navn, 48);
+    }
     tekst(legendG, cx, 170, item.verdi + " = " + item.navn, 14, "middle", true);
   });
 
